@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GOITEENS Voting</title>
+  <style>
+    :root{
+      --bg:#f7f7ff;
+      --card:#ffffff;
+      --text:#231b54;
+      --muted:#6f7193;
+      --line:#e8e7f7;
+      --primary:#6d47ff;
+      --primary2:#8d63ff;
+      --yellow:#fec830;
+      --soft:#f2eeff;
+      --green:#e9fbef;
+      --greenText:#1f8a55;
+      --red:#fff0f3;
+      --redText:#a33553;
+      --shadow:0 12px 36px rgba(46,31,111,.08);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:
+      radial-gradient(circle at 5% 55%, #fff4da 0, transparent 28%),
+      radial-gradient(circle at 88% 10%, #eee8ff 0, transparent 30%),
+      var(--bg);
+    }
+    .page{max-width:1200px;margin:0 auto;padding:22px 18px 70px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand-badge{width:62px;height:62px;border-radius:18px;background:linear-gradient(180deg,#ffd65d,#f6b90f);display:grid;place-items:center;box-shadow:0 10px 24px rgba(254,200,48,.28);font-size:30px}
+    .brand-title{font-size:40px;line-height:1;font-weight:900;letter-spacing:-.05em}
+    .brand-title span{color:var(--primary)}
+    .brand-sub{font-size:14px;color:var(--muted);margin-top:4px}
+    .tag{background:#efecff;color:#5542ab;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:700;white-space:nowrap}
+    .layout{display:block;max-width:1150px;margin:auto}
+    .sidebar,.mainCard,.sideCard,.hero,.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+    .sidebar{padding:18px;align-self:start;position:sticky;top:18px}
+    .navBtn,.ghostBtn,.dangerBtn,.softBtn,.pillBtn,.copyBtn{
+      border:0;border-radius:16px;font:inherit;cursor:pointer;transition:.15s ease;
+    }
+    .navBtn:hover,.ghostBtn:hover,.dangerBtn:hover,.softBtn:hover,.pillBtn:hover,.copyBtn:hover{transform:translateY(-1px)}
+    .navBtn{width:100%;padding:16px 18px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;font-weight:800;display:flex;align-items:center;gap:12px;justify-content:center}
+    .menu{display:grid;gap:10px;margin-top:16px}
+    .menuItem{padding:14px 14px;border-radius:14px;color:#4a4475;display:flex;gap:12px;align-items:center;background:#fff}
+    .infoBox{margin-top:20px;padding:16px;border-radius:18px;background:linear-gradient(180deg,#f6f2ff,#fbfaff)}
+    .infoBox h4{margin:8px 0 6px;font-size:20px}
+    .infoBox p{margin:0;color:var(--muted);line-height:1.45}
+    .content{display:grid;gap:18px;width:100%}
+    .hero{padding:22px 26px;background:linear-gradient(180deg,#fcfbff,#f4f1ff);position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;right:-60px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#ffeeb7 0,#f4eaff 50%,transparent 70%);opacity:.9}
+    .hero h1{margin:0 0 8px;font-size:34px;line-height:1.04;letter-spacing:-.05em}
+    .hero p{margin:0;max-width:840px;color:var(--muted);font-size:16px;line-height:1.45}
+    .mainGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+    .mainCard{padding:20px}
+    .sideCard{padding:18px}
+    .mainCard h2,.sideCard h3{margin:0;color:var(--text)}
+    .sub{color:var(--muted);line-height:1.5}
+    .stack{display:grid;gap:18px}
+    .section{border:1px solid var(--line);border-radius:22px;padding:18px;background:#fff}
+    .sectionHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+    .num{width:38px;height:38px;border-radius:14px;background:#f0edff;color:var(--primary);display:grid;place-items:center;font-weight:900}
+    .field{display:grid;gap:8px}
+    .field label{font-size:14px;font-weight:700}
+    .input,.textarea,.select{width:100%;border:1.5px solid #dcdcf0;border-radius:14px;padding:14px 15px;font:inherit;color:var(--text);background:#fff;outline:none}
+    .input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(109,71,255,.12)}
+    .textarea{min-height:145px;resize:vertical}
+    .twoCols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .notice{padding:13px 15px;border-radius:14px;background:#fff7e0;color:#705725;border:1px solid #ffe4a2;font-size:14px;line-height:1.45}
+    .ok{background:var(--green);color:var(--greenText);border-color:#bde9cb}
+    .err{background:var(--red);color:var(--redText);border-color:#ffc7d3}
+    .nominations{display:grid;gap:10px}
+    .nomRow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
+    .nomField{display:flex;align-items:center;gap:10px;padding:0 12px;border:1.5px solid #dcdcf0;border-radius:14px;background:#fff}
+    .nomField input{border:0;outline:none;padding:14px 0;width:100%;font:inherit;background:transparent;color:var(--text)}
+    .miniBtn{border:0;background:#f4f2ff;color:#6148d8;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;font-weight:700}
+    .deleteBtn{border:0;background:#fff0f3;color:#cc4967;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;font-weight:700}
+    .ghostBtn{padding:14px 16px;background:#f5f3ff;color:#6148d8;font-weight:800}
+    .dangerBtn{padding:14px 16px;background:#fff0f3;color:#a63253;font-weight:800;width:100%}
+    .pillBtn{padding:16px 18px;width:100%;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;font-weight:800;text-align:left}
+    .copyBtn{padding:13px 16px;background:#241b56;color:#fff;font-weight:800}
+    .softBtn{padding:13px 16px;background:#efedff;color:#5843b0;font-weight:800}
+    .linkbox{padding:12px;border-radius:14px;background:#f7f6fd;border:1px solid var(--line);word-break:break-all;font-size:13px;line-height:1.4}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .stat{padding:15px;border-radius:18px;background:#f8f7fe;border:1px solid var(--line);text-align:center}
+    .stat strong{display:block;font-size:34px;line-height:1;margin-bottom:6px}
+    .small{font-size:13px;color:var(--muted)}
+    .progress{height:10px;border-radius:999px;background:#ececf6;overflow:hidden}
+    .progress > div{height:100%;background:linear-gradient(90deg,var(--primary),#8a61ff)}
+    .rows{display:grid;gap:10px}
+    .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;background:#f8f8fe;border-radius:14px;border:1px solid #efeff8}
+    .state{font-size:12px;font-weight:800}
+    .state.done{color:#19895b}
+    .results{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .winner{padding:18px;border-radius:20px;background:linear-gradient(135deg,#fff9e0,#f4eeff);border:1px solid #ece7ff}
+    .winner h4{margin:8px 0 6px;font-size:20px}
+    .winner .icon{font-size:32px}
+    .winner strong{display:block;font-size:25px;line-height:1.2;color:#2b215d;margin-top:10px}
+    .voteGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .voteCard{border:1px solid var(--line);border-radius:20px;padding:16px;background:#fff}
+    .choices{display:grid;gap:10px}
+    .choice{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:14px;background:#f8f7fe;border:2px solid transparent;cursor:pointer}
+    .choice:has(input:checked){border-color:var(--primary);background:#f1edff}
+    .choice input{accent-color:var(--primary);width:18px;height:18px}
+    .center{text-align:center}
+    .confetti{font-size:38px;letter-spacing:10px;text-align:center;margin-bottom:10px}
+    .overline{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#786db2;font-weight:900}
+    .hidden{display:none !important}
+    .previewCard{border-radius:20px;border:1px solid var(--line);padding:14px;background:linear-gradient(180deg,#fbf9ff,#f7f4ff)}
+    .previewMini{background:#fff;border:1px solid #ece9fb;border-radius:18px;padding:12px;margin-top:10px}
+    .previewMini .miniRow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1eefb}
+    .previewMini .miniRow:last-child{border-bottom:0}
+    .empty{padding:12px;border-radius:14px;background:#faf9ff;border:1px dashed #dad5ff;color:#7d73a9}
+    @media (max-width: 980px){
+      .layout,.mainGrid{grid-template-columns:1fr}
+      .sidebar{position:static}
+    }
+    @media (max-width: 760px){
+      .topbar{align-items:flex-start;flex-direction:column}
+      .brand-title{font-size:31px}
+      .hero h1{font-size:34px}
+      .twoCols,.voteGrid,.results,.stats{grid-template-columns:1fr}
+      .page{padding:14px 12px 40px}
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🗳️</div>
+      <div>
+        <div class="brand-title">GOITEENS <span>VOTING</span></div>
+        <div class="brand-sub">Платформа для голосувань, нагород і вибору фаворитів</div>
+      </div>
+    </div>
+    <div class="tag">Універсальний формат для будь-якого уроку</div>
+  </div>
+
+  <div class="layout">
+    <div class="content">
+      <div class="hero">
+        <div class="overline">GOITEENS Voting</div>
+        <h1>Голосування для будь-якого уроку</h1>
+        <p>Викладач сам задає назву події, додає учнів і придумує власні номінації. Після завершення голосування результати автоматично відкриваються всім учасникам.</p>
+      </div>
+      <div id="app"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://goiteens-voting-api.productionteam.workers.dev';
+const DEFAULT_NOMINATIONS = [
+  'Найкращий персонаж',
+  'Найкращий світ',
+  'Найкреативніша ідея',
+  'Приз глядацьких симпатій'
+];
+const app = document.getElementById('app');
+const search = new URLSearchParams(location.search);
+const eid = search.get('event');
+const teacherKey = search.get('teacher');
+const storagePrefix = 'goiteens_voter_';
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function viewCard(inner){return `<div class="mainGrid"><section class="mainCard">${inner}</section><aside id="side-slot"></aside></div>`}
+function infoBox(kind,msg){return `<div class="notice ${kind || ''}">${msg}</div>`}
+function showError(msg){const el=document.getElementById('global-error'); if(el){el.innerHTML=msg; el.classList.remove('hidden')} else alert(msg)}
+function setSide(html){const el=document.getElementById('side-slot'); if(el) el.innerHTML = html}
+function pageUrl(eventId,isTeacher=false,key=''){const u = new URL(location.href); u.search=''; u.searchParams.set('event', eventId); if(isTeacher)u.searchParams.set('teacher', key); return u.toString()}
+async function copyText(text){try{await navigator.clipboard.writeText(text); alert('Скопійовано!');}catch(e){prompt('Скопіюйте вручну:', text)}}
+function normalizeLocalName(value){return (value||'').trim().toLocaleLowerCase('uk-UA')}
+
+async function rpc(fn,payload){
+  const res = await fetch(API_URL.replace(/\/$/,'') + '/' + fn, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload || {})
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = {message:text}; }
+  if (!res.ok) throw new Error((data && (data.message || data.error)) || 'Помилка з’єднання з Cloudflare');
+  return data;
+}
+
+function teacherCreatePage(){
+  app.innerHTML = viewCard(`
+    <div class="overline">Для викладача</div>
+    <h2 style="font-size:35px;line-height:1.1;letter-spacing:-.04em;margin:10px 0 8px">Створення голосування ✨</h2>
+    <p class="sub">Налаштуйте урокове голосування, додайте учнів і створіть власні номінації.</p>
+    <div id="global-error" class="notice err hidden"></div>
+    <div class="stack">
+      <div class="section">
+        <div class="sectionHead"><div class="num">1</div><div><h2>Основна інформація</h2></div></div>
+        <div class="twoCols">
+          <div class="field">
+            <label for="vote-title">Назва голосування *</label>
+            <input class="input" id="vote-title" maxlength="120" placeholder="Наприклад, Нагороди за фінальні проєкти">
+          </div>
+          <div class="field">
+            <label for="group-title">Група / урок</label>
+            <input class="input" id="group-title" maxlength="120" placeholder="Наприклад, Python Starter · Пн/Ср 16:00">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sectionHead"><div class="num">2</div><div><h2>Номінації 🏆</h2></div></div>
+        <p class="sub">Викладач самостійно називає нагороди для свого уроку. Можна додати від 2 до 10 номінацій.</p>
+        <div class="nominations" id="nominations"></div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button id="addNom" class="ghostBtn" type="button">＋ Додати номінацію</button>
+          <span class="small">Порада: назви мають бути короткими й зрозумілими для дітей.</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sectionHead"><div class="num">3</div><div><h2>Учасники 👥</h2></div></div>
+        <p class="sub">Додайте учнів, які братимуть участь у голосуванні. Імена — кожне з нового рядка.</p>
+        <div class="field">
+          <label for="participants">Список учнів *</label>
+          <textarea class="textarea" id="participants" placeholder="Андрій\nМарія\nСофія\nМаксим"></textarea>
+        </div>
+        ${infoBox('', '✅ Ім’я дитини перевіряється без урахування великих/малих літер. Якщо викладач записав <b>Софія</b>, а дитина введе <b>софія</b>, система все одно її допустить.')}
+      </div>
+
+      <button id="createVote" class="pillBtn" type="button">Створити голосування →</button>
+    </div>
+  `);
+
+  let nominations = [...DEFAULT_NOMINATIONS];
+  const nominationsEl = document.getElementById('nominations');
+
+  function renderNominations(){
+    nominationsEl.innerHTML = nominations.map((name,idx)=>`
+      <div class="nomRow">
+        <div class="nomField"><span>🏅</span><input data-i="${idx}" value="${esc(name)}" placeholder="Назва номінації"></div>
+        <button class="miniBtn moveUp" data-i="${idx}" type="button">↑</button>
+        <button class="deleteBtn delNom" data-i="${idx}" type="button">🗑</button>
+      </div>
+    `).join('');
+    nominationsEl.querySelectorAll('input[data-i]').forEach(inp=>inp.addEventListener('input', e=>{ nominations[+e.target.dataset.i] = e.target.value }));
+    nominationsEl.querySelectorAll('.delNom').forEach(btn=>btn.onclick=()=>{
+      if(nominations.length <= 2){ showError('Потрібно залишити щонайменше 2 номінації.'); return; }
+      nominations.splice(+btn.dataset.i,1); renderNominations();
+    });
+    nominationsEl.querySelectorAll('.moveUp').forEach(btn=>btn.onclick=()=>{
+      const i = +btn.dataset.i; if(i === 0) return; [nominations[i-1], nominations[i]] = [nominations[i], nominations[i-1]]; renderNominations();
+    });
+  }
+  renderNominations();
+
+  document.getElementById('addNom').onclick = ()=>{
+    if(nominations.length >= 10){ showError('Можна додати не більше 10 номінацій.'); return; }
+    nominations.push('Нова номінація'); renderNominations();
+  };
+
+  setSide(`
+    <div class="stack">
+      <div class="sideCard">
+        <h3>Попередній перегляд і запуск</h3>
+        <div class="notice ok" style="margin-top:14px">🟢 Після створення ви зможете одразу поділитися посиланням з учнями.</div>
+        <div class="stats" style="margin-top:14px">
+          <div class="stat"><strong id="prevParticipants">0</strong><div class="small">учасників</div></div>
+          <div class="stat"><strong id="prevNominations">4</strong><div class="small">номінації</div></div>
+        </div>
+        <div style="margin-top:14px">${infoBox('', 'Одна сесія = одна група. Різні викладачі можуть одночасно створювати власні незалежні голосування.')}</div>
+      </div>
+      <div class="sideCard">
+        <h3>Так виглядає голосування для учнів</h3>
+        <div class="previewCard" id="preview-area"></div>
+      </div>
+    </div>
+  `);
+
+  const participantsEl = document.getElementById('participants');
+  const titleEl = document.getElementById('vote-title');
+  function updatePreview(){
+    const countParticipants = participantsEl.value.split('\n').map(v=>v.trim()).filter(Boolean).length;
+    document.getElementById('prevParticipants').textContent = countParticipants;
+    document.getElementById('prevNominations').textContent = nominations.filter(v=>v.trim()).length;
+    document.getElementById('preview-area').innerHTML = `
+      <div style="font-weight:900;color:#2d1f66">GOITEENS <span style="color:#6d47ff">VOTING</span></div>
+      <div style="font-size:25px;font-weight:900;line-height:1.1;margin-top:8px">${esc(titleEl.value || 'Нагороди за фінальні проєкти')}</div>
+      <div class="small" style="margin-top:6px">Обери найкращих у кожній номінації та підтримай своїх одногрупників.</div>
+      <div class="previewMini">
+        <div style="font-weight:800;margin-bottom:6px">🏅 ${esc(nominations[0] || 'Найкращий персонаж')}</div>
+        <div class="miniRow"><span>Андрій</span><span>○</span></div>
+        <div class="miniRow"><span>Марія</span><span style="color:#6d47ff">◉</span></div>
+        <div class="miniRow"><span>Ілля</span><span>○</span></div>
+      </div>
+    `;
+  }
+  participantsEl.addEventListener('input', updatePreview);
+  titleEl.addEventListener('input', updatePreview);
+  updatePreview();
+
+  document.getElementById('createVote').onclick = async ()=>{
+    const title = titleEl.value.trim() || document.getElementById('group-title').value.trim() || 'Голосування';
+    const group = document.getElementById('group-title').value.trim();
+    const names = participantsEl.value.split('\n').map(v=>v.trim()).filter(Boolean);
+    const cleanedNoms = nominations.map(v=>v.trim()).filter(Boolean);
+    if(cleanedNoms.length < 2){ showError('Додайте щонайменше 2 номінації.'); return; }
+    if(cleanedNoms.length > 10){ showError('Не більше 10 номінацій.'); return; }
+    if(names.length < 2){ showError('Потрібно щонайменше 2 учасники.'); return; }
+    const btn = document.getElementById('createVote'); btn.disabled = true;
+    try{
+      const res = await rpc('gv_create_event', {p_title:title, p_group_label:group, p_names:names, p_nominations:cleanedNoms});
+      location.href = pageUrl(res.event_id, true, res.teacher_key);
+    }catch(e){ showError(e.message); btn.disabled = false; }
+  };
+}
+
+function renderResults(results){
+  return `
+    <div class="confetti">🎉 🏆 🎊</div>
+    <div class="center">
+      <div class="overline">Церемонія нагородження</div>
+      <h2 style="font-size:40px;line-height:1.05;letter-spacing:-.04em;margin:8px 0 8px">Вітаємо переможців!</h2>
+      <p class="sub">Після завершення голосування результати автоматично відкриваються всім учасникам.</p>
+    </div>
+    <div class="results" style="margin-top:16px">
+      ${results.map(item=>`
+        <div class="winner">
+          <div class="icon">🏆</div>
+          <h4>${esc(item.title)}</h4>
+          <div class="small">${item.winners.length ? (item.winners[0].votes + ' голос(ів)') : 'Голосів поки немає'}</div>
+          <strong>${item.winners.length ? item.winners.map(w=>esc(w.name)).join(' · ') : 'Немає голосів'}</strong>
+          <div class="small" style="margin-top:8px">${item.winners.length > 1 ? 'Нічия — спільна перемога' : (item.winners.length ? 'Переможець номінації' : 'У цій номінації ще не було вибору')}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function teacherDashboard(){
+  let poll = null;
+  async function draw(){
+    try{
+      const state = await rpc('gv_teacher_status', {p_event: eid, p_teacher_key: teacherKey});
+      if(state.status === 'closed'){
+        app.innerHTML = viewCard(`
+          <div class="overline">Сесію завершено</div>
+          <h2 style="font-size:44px;line-height:1;letter-spacing:-.05em;margin:8px 0 8px">${esc(state.title)}</h2>
+          <p class="sub">Голосування завершено. Нижче відображені підсумкові результати.</p>
+          ${renderResults(state.results)}
+          <div style="margin-top:20px"><button class="softBtn" onclick="location.href=location.pathname">＋ Створити нове голосування</button></div>
+        `);
+        setSide(`
+          <div class="stack">
+            <div class="sideCard">
+              <h3>Панель викладача</h3>
+              ${infoBox('ok', '✅ Ця сесія завершена. Учні бачать результати автоматично.')}
+              <div style="margin-top:14px" class="linkbox">Приватне посилання викладача:<br>${esc(pageUrl(eid,true,teacherKey))}</div>
+            </div>
+          </div>
+        `);
+        clearInterval(poll);
+        return;
+      }
+      const done = state.participants.filter(x=>x.voted).length;
+      const total = state.participants.length;
+      const percent = total ? Math.round(done/total*100) : 0;
+      app.innerHTML = viewCard(`
+        <div class="overline">Приватна панель викладача 🔐</div>
+        <div style="margin:8px 0 18px"><button type="button" class="softBtn" id="newSession">＋ Створити ще одне голосування</button></div>
+        <h2 style="font-size:44px;line-height:1;letter-spacing:-.05em;margin:8px 0 8px">${esc(state.title)}</h2>
+        <p class="sub">Це приватне посилання керує голосуванням. Не надсилайте його дітям.</p>
+        <div id="global-error" class="notice err hidden"></div>
+
+        <div class="section">
+          <div class="sectionHead"><div class="num">1</div><div><h2>Учнівське посилання</h2></div></div>
+          <div class="linkbox">${esc(pageUrl(eid))}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="copyBtn" id="copyStudent">📋 Скопіювати посилання для дітей</button>
+            <button class="softBtn" id="shareStudent">↗ Поділитися</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sectionHead"><div class="num">2</div><div><h2>Прогрес голосування</h2></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:24px">Проголосували: ${done} із ${total}</strong>
+            <div class="tag">${percent}%</div>
+          </div>
+          <div class="progress" style="margin-top:12px"><div style="width:${percent}%"></div></div>
+          <div class="rows" style="margin-top:14px">
+            ${state.participants.map(p=>`<div class="row"><span>${esc(p.name)}</span><span class="state ${p.voted ? 'done' : ''}">${p.voted ? '✓ Проголосував(-ла)' : 'Очікуємо'}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sectionHead"><div class="num">3</div><div><h2>Номінації</h2></div></div>
+          <div class="rows">
+            ${state.nominations.map(n=>`<div class="row"><span>🏅 ${esc(n.title)}</span><span class="small">${state.votes_by_nomination?.[n.id] || 0} голосів</span></div>`).join('')}
+          </div>
+        </div>
+
+        ${infoBox('', 'Можна завершити голосування будь-якої миті, навіть якщо не всі встигли проголосувати.')}
+        <div style="margin-top:14px"><button class="dangerBtn" id="finishVote">🏆 Завершити голосування та показати переможців</button></div>
+      `);
+      setSide(`
+        <div class="stack">
+          <div class="sideCard">
+            <h3>Підсумок сесії</h3>
+            <div class="stats" style="margin-top:14px">
+              <div class="stat"><strong>${total}</strong><div class="small">учасників</div></div>
+              <div class="stat"><strong>${state.nominations.length}</strong><div class="small">номінації</div></div>
+            </div>
+            <div style="margin-top:14px">${infoBox('ok','🟢 Сесія активна. Після завершення результати автоматично відкриються дітям.')}</div>
+          </div>
+        </div>
+      `);
+      document.getElementById('newSession').onclick = ()=>{location.assign(location.pathname)};
+      document.getElementById('copyStudent').onclick = ()=>copyText(pageUrl(eid));
+      document.getElementById('shareStudent').onclick = ()=>{
+        const shareUrl = pageUrl(eid);
+        if(navigator.share) navigator.share({title:'GOITEENS Voting', url:shareUrl}).catch(()=>{});
+        else copyText(shareUrl);
+      };
+      document.getElementById('finishVote').onclick = async ()=>{
+        if(!confirm('Завершити голосування зараз? Нові голоси більше не прийматимуться.')) return;
+        try{ await rpc('gv_finish_event', {p_event:eid, p_teacher_key:teacherKey}); draw(); } catch(e){ showError(e.message) }
+      };
+    }catch(e){
+      app.innerHTML = `<section class="mainCard">${infoBox('err', esc(e.message))}</section>`;
+      clearInterval(poll);
+    }
+  }
+  draw();
+  poll = setInterval(draw, 4000);
+}
+
+function studentFlow(){
+  let poll = null;
+  let voterKey = localStorage.getItem(storagePrefix + eid);
+
+  async function draw(){
+    try{
+      const publicInfo = await rpc('gv_public_info', {p_event:eid});
+      if(!voterKey){
+        if(publicInfo.status === 'closed'){
+          app.innerHTML = viewCard(`
+            <div class="overline">Голосування завершено</div>
+            <h2 style="font-size:40px;line-height:1.05;letter-spacing:-.04em;margin:8px 0 8px">${esc(publicInfo.title)}</h2>
+            <p class="sub">Ця сесія вже завершена. Якщо ти заходив(-ла) раніше й голосував(-ла), відкрий її у тому самому браузері, щоб побачити результати.</p>
+          `);
+          setSide('');
+          return;
+        }
+        app.innerHTML = viewCard(`
+          <div class="overline">Голосування учня</div>
+          <h2 style="font-size:44px;line-height:1;letter-spacing:-.05em;margin:8px 0 8px">${esc(publicInfo.title)}</h2>
+          <p class="sub">Введи своє ім’я так, як тебе додав викладач. Великі й малі літери не мають значення.</p>
+          <div id="global-error" class="notice err hidden"></div>
+          <div class="section">
+            <div class="field">
+              <label for="student-name">Твоє ім’я</label>
+              <input class="input" id="student-name" placeholder="Наприклад, Софія">
+            </div>
+            ${infoBox('', 'Приклад: якщо вчитель додав <b>Софія</b>, а ти введеш <b>софія</b> або <b>СОФІЯ</b>, це буде зараховано як правильне ім’я.')}
+            <div style="margin-top:14px"><button id="joinBtn" class="pillBtn">Продовжити →</button></div>
+          </div>
+        `);
+        setSide(`
+          <div class="stack">
+            <div class="sideCard">
+              <h3>Що далі?</h3>
+              <div class="rows" style="margin-top:12px">
+                <div class="row"><span>1. Ввести ім’я</span></div>
+                <div class="row"><span>2. Обрати фаворитів у кожній номінації</span></div>
+                <div class="row"><span>3. Дочекатися церемонії нагородження</span></div>
+              </div>
+            </div>
+          </div>
+        `);
+        document.getElementById('joinBtn').onclick = async ()=>{
+          try{
+            const name = document.getElementById('student-name').value;
+            const res = await rpc('gv_join_event', {p_event:eid, p_name:name});
+            voterKey = res.voter_key;
+            localStorage.setItem(storagePrefix + eid, voterKey);
+            draw();
+          }catch(e){ showError(e.message) }
+        };
+        return;
+      }
+
+      const state = await rpc('gv_student_status', {p_event:eid, p_voter_key:voterKey});
+      if(state.status === 'closed'){
+        clearInterval(poll);
+        app.innerHTML = viewCard(`${renderResults(state.results)}`);
+        setSide('');
+        return;
+      }
+      if(state.voted){
+        app.innerHTML = viewCard(`
+          <div class="center">
+            <div style="font-size:64px">✅</div>
+            <div class="overline">Твій голос зараховано</div>
+            <h2 style="font-size:42px;line-height:1.05;letter-spacing:-.05em;margin:8px 0 8px">Дякуємо, ${esc(state.name)}!</h2>
+            <p class="sub">Твій голос збережено. Залишай цю вкладку відкритою — коли викладач завершить голосування, тут автоматично з’являться результати.</p>
+            ${infoBox('ok', `🗳️ Уже проголосували ${state.completed} із ${state.total} учнів.`)}
+          </div>
+        `);
+        setSide('');
+        return;
+      }
+
+      if(document.getElementById('ballotForm')) return; // preserve voting choices during background status updates
+      app.innerHTML = viewCard(`
+        <div class="overline">Ти голосуєш як ${esc(state.name)}</div>
+        <h2 style="font-size:42px;line-height:1;letter-spacing:-.05em;margin:8px 0 8px">Обери фаворитів ⭐</h2>
+        <p class="sub">Обирай по одному учаснику для кожної номінації. За себе голосувати не можна. Після надсилання змінити вибір не вийде.</p>
+        <div id="global-error" class="notice err hidden"></div>
+        <form id="ballotForm">
+          <div class="voteGrid">
+            ${state.nominations.map(n=>`
+              <div class="voteCard">
+                <h3 style="margin:0 0 6px">🏅 ${esc(n.title)}</h3>
+                <div class="small" style="margin-bottom:12px">Обери одного учасника</div>
+                <div class="choices">
+                  ${state.candidates.filter(c=>c.id !== state.participant_id).map(c=>`
+                    <label class="choice">
+                      <input type="radio" name="nom_${esc(n.id)}" value="${esc(c.id)}" required>
+                      <span>${esc(c.name)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:16px"><button id="submitVotes" class="pillBtn">✨ Надіслати голоси</button></div>
+        </form>
+      `);
+      setSide(`
+        <div class="stack">
+          <div class="sideCard">
+            <h3>Поточна сесія</h3>
+            <div class="stats" style="margin-top:14px">
+              <div class="stat"><strong>${state.total}</strong><div class="small">учасників</div></div>
+              <div class="stat"><strong>${state.nominations.length}</strong><div class="small">номінації</div></div>
+            </div>
+          </div>
+        </div>
+      `);
+      document.getElementById('ballotForm').onsubmit = async (e)=>{
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const ballot = {};
+        state.nominations.forEach(n=> ballot[n.id] = form.get('nom_' + n.id));
+        if(Object.values(ballot).some(v=>!v)){ showError('Потрібно обрати учасника в кожній номінації.'); return; }
+        if(!confirm('Підтвердити свої голоси? Після надсилання їх уже не можна змінити.')) return;
+        const btn = document.getElementById('submitVotes'); btn.disabled = true;
+        try{ await rpc('gv_cast_votes', {p_event:eid, p_voter_key:voterKey, p_ballot:ballot}); draw(); }catch(err){ btn.disabled=false; showError(err.message) }
+      };
+    }catch(e){
+      app.innerHTML = `<section class="mainCard">${infoBox('err', esc(e.message))}</section>`;
+      clearInterval(poll);
+    }
+  }
+  draw();
+  poll = setInterval(()=>{ if(voterKey) draw(); }, 4000);
+}
+
+if(!eid) teacherCreatePage();
+else if(teacherKey) teacherDashboard();
+else studentFlow();
+</script>
+</body>
+</html>
